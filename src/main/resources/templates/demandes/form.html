@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Nouvelle demande - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Nouvelle demande d'achat</h1>
+            <p class="muted">Créer une demande en brouillon (étape 1).</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(utilisateurs) or #lists.isEmpty(services)}" class="alert">
+            Il faut au moins un utilisateur et un service en base pour créer une demande.
+            <br>Exemple rapide (psql) :
+            <code>INSERT INTO service(nom, centre_de_cout) VALUES ('Informatique','CC-IT');</code>
+            <code>INSERT INTO utilisateur(nom, login, mot_de_passe, service_id) VALUES ('Jean Demo','jean','{noop}demo',1);</code>
+        </div>
+
+        <form th:action="@{/demandes/creer}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="demandeurId">Demandeur</label>
+                    <select id="demandeurId" name="demandeurId" required>
+                        <option value="">-- Choisir --</option>
+                        <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="serviceId">Service / centre de coût</label>
+                    <select id="serviceId" name="serviceId" required>
+                        <option value="">-- Choisir --</option>
+                        <option th:each="s : ${services}" th:value="${s.id}" th:text="${s.nom + ' (' + s.centreDeCout + ')'}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn" type="submit">Créer le brouillon</button>
+                <a class="btn btn-secondary" th:href="@{/demandes}">Annuler</a>
+            </div>
+        </form>
+    </div>
+</section>
+</html>

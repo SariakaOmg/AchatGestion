@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Demandes d''achat - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Demandes d'achat</h1>
+            <p class="muted">Créer et suivre les demandes d'achat.</p>
+        </div>
+        <a class="btn" th:href="@{/demandes/nouveau}">Nouvelle demande</a>
+    </div>
+
+    <div class="card">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Numéro</th>
+                <th>Demandeur</th>
+                <th>Service</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(demandes)}">
+                <td colspan="6" class="muted">Aucune demande pour le moment.</td>
+            </tr>
+            <tr th:each="d : ${demandes}">
+                <td th:text="${d.numero}"></td>
+                <td th:text="${d.demandeur != null ? d.demandeur.nom : '-'}"></td>
+                <td th:text="${d.service != null ? d.service.nom : '-'}"></td>
+                <td><span class="badge" th:text="${d.statut}"></span></td>
+                <td th:text="${d.dateCreation != null ? #temporals.format(d.dateCreation, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                <td><a th:href="@{'/demandes/' + ${d.id}}">Ouvrir</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

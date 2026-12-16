@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Fournisseur - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1 th:text="${fournisseur.id == null ? 'Nouveau fournisseur' : 'Modifier le fournisseur'}">Fournisseur</h1>
+            <p class="muted">Saisir les informations du fournisseur.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <form th:action="@{/fournisseurs/enregistrer}" th:object="${fournisseur}" method="post">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="nom">Nom</label>
+                    <input id="nom" type="text" th:field="*{nom}" required>
+                </div>
+                <div class="field">
+                    <label for="nif">NIF</label>
+                    <input id="nif" type="text" th:field="*{nif}">
+                </div>
+                <div class="field">
+                    <label for="stat">STAT</label>
+                    <input id="stat" type="text" th:field="*{stat}">
+                </div>
+                <div class="field">
+                    <label for="contact">Contact</label>
+                    <input id="contact" type="text" th:field="*{contact}" placeholder="téléphone / email">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                    <label for="conditionsPaiement">Conditions de paiement</label>
+                    <input id="conditionsPaiement" type="text" th:field="*{conditionsPaiement}" placeholder="ex: 30 jours">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn" type="submit">Enregistrer</button>
+                <a class="btn btn-secondary" th:href="@{/fournisseurs}">Annuler</a>
+            </div>
+        </form>
+    </div>
+</section>
+</html>

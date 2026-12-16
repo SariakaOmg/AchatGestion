@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Facture - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Facture <span th:text="${f.numeroFournisseur}"></span></h1>
+        <p class="muted">Fournisseur: <strong th:text="${f.fournisseur.nom}"></strong> | TTC: <strong th:text="${f.totalTtc + ' Ar'}"></strong> | Statut: <span class="badge" th:text="${f.statut}"></span></p></div>
+        <a class="btn btn-secondary" th:href="@{/factures}">Retour</a></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div class="card" style="margin-bottom:16px;"><h3 style="margin-top:0;">Lignes</h3>
+        <table class="table"><thead><tr><th>Article (BC)</th><th>Qté</th><th>PU</th><th>TVA</th><th>Montant TVA</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(lignes)}"><td colspan="5" class="muted">Aucune ligne.</td></tr>
+        <tr th:each="l : ${lignes}">
+            <td th:text="${l.ligneBonCommande.article.libelle}"></td><td th:text="${l.quantite}"></td><td th:text="${l.prixUnitaire}"></td><td th:text="${l.tauxTva}"></td><td th:text="${l.montantTva}"></td>
+        </tr></tbody></table>
+        <p style="margin-top:10px;"><strong>HT:</strong> <span th:text="${f.totalHt}"></span> Ar | <strong>TVA:</strong> <span th:text="${f.totalTva}"></span> Ar | <strong>TTC:</strong> <span th:text="${f.totalTtc}"></span> Ar</p>
+    </div>
+    <div class="card" style="margin-bottom:16px;" th:if="${f.statut == 'SAISIE' or f.statut == 'BLOQUEE'}">
+        <h3 style="margin-top:0;">Ajouter une ligne (rapprochement BC)</h3>
+        <form th:action="@{'/factures/' + ${f.id} + '/lignes'}" method="post" class="form-grid">
+            <div class="field" style="grid-column:1/-1;"><label>Ligne BC</label>
+                <select name="ligneBcId" required><option value="">--</option>
+                    <option th:each="lbc : ${lignesBc}" th:value="${lbc.id}" th:text="${lbc.bonCommande.numero + ' - ' + lbc.article.libelle + ' (PU ' + lbc.prixUnitaire + ' Ar)'}"></option></select></div>
+            <div class="field"><label>Quantité</label><input type="number" step="0.001" min="0.001" name="quantite" required></div>
+            <div class="field"><label>Prix unitaire (Ar)</label><input type="number" min="0" name="prixUnitaire" required></div>
+            <div class="field"><label>Taux TVA</label><input type="number" step="0.01" min="0" name="tauxTva" value="20"></div>
+            <div class="form-actions"><button class="btn" type="submit">Ajouter</button></div>
+        </form>
+    </div>
+    <form th:if="${f.statut == 'SAISIE' or f.statut == 'BLOQUEE'}" th:action="@{'/factures/' + ${f.id} + '/apayer'}" method="post">
+        <button class="btn" type="submit">Marquer À PAYER</button>
+    </form>
+</section>
+</html>

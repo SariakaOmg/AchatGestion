@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Paiements - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Paiements</h1><p class="muted">Payer les factures à payer (partiel ou total), priorité échéance.</p></div></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Factures à payer</h3>
+        <table class="table"><thead><tr><th>Facture</th><th>Fournisseur</th><th>Échéance</th><th>TTC</th><th>Déjà payé</th><th>Reste</th><th>Payer</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(factures)}"><td colspan="7" class="muted">Aucune facture à payer.</td></tr>
+        <tr th:each="f : ${factures}">
+            <td th:text="${f.numeroFournisseur}"></td>
+            <td th:text="${f.fournisseur != null ? f.fournisseur.nom : '-'}"></td>
+            <td th:text="${f.dateEcheance}"></td>
+            <td th:text="${f.totalTtc}"></td>
+            <td th:text="${paiementService.getDejaPaye(f.id)}"></td>
+            <td th:text="${f.totalTtc - paiementService.getDejaPaye(f.id)}"></td>
+            <td>
+                <form th:action="@{/paiements/payer}" method="post" class="inline-form">
+                    <input type="hidden" name="factureId" th:value="${f.id}">
+                    <input type="number" name="montant" min="1" th:attr="max=${f.totalTtc - paiementService.getDejaPaye(f.id)}" th:value="${f.totalTtc - paiementService.getDejaPaye(f.id)}" style="width:110px;">
+                    <select name="mode"><option value="VIREMENT">Virement</option><option value="CHEQUE">Chèque</option><option value="ESPECES">Espèces</option></select>
+                    <input type="text" name="reference" placeholder="Référence" style="width:120px;">
+                    <button class="btn" type="submit">Payer</button>
+                </form>
+            </td>
+        </tr></tbody></table>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Historique des paiements</h3>
+        <table class="table"><thead><tr><th>Date</th><th>Montant (Ar)</th><th>Mode</th><th>Référence</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(paiements)}"><td colspan="4" class="muted">Aucun paiement.</td></tr>
+        <tr th:each="p : ${paiements}">
+            <td th:text="${p.datePaiement}"></td><td th:text="${p.montant}"></td><td th:text="${p.mode}"></td><td th:text="${p.reference}"></td>
+        </tr></tbody></table>
+    </div>
+</section>
+</html>

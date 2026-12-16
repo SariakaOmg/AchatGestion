@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Gestion des achats</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="container">
+        <a class="brand" th:href="@{/}">Gestion des achats</a>
+        <nav class="nav">
+            <a th:href="@{/}">Accueil</a>
+            <a th:href="@{/articles}">Articles</a>
+            <a th:href="@{/fournisseurs}">Fournisseurs</a>
+            <a th:href="@{/demandes}">Demandes</a>
+            <a th:href="@{/stock}">Stock</a>
+            <a th:href="@{/consultations}">Consultations</a>
+            <a th:href="@{/approbations}">Approbations</a>
+            <a th:href="@{/bons-commande}">BC</a>
+            <a th:href="@{/receptions}">Réceptions</a>
+            <a th:href="@{/factures}">Factures</a>
+            <a th:href="@{/paiements}">Paiements</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <div th:replace="${content}"></div>
+</main>
+<footer class="footer">
+    <div class="container">Gestion des achats &copy; 2026 - Application interne</div>
+</footer>
+</body>
+</html>

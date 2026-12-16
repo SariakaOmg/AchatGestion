@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Fournisseurs - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Fournisseurs</h1>
+            <p class="muted">Liste des fournisseurs.</p>
+        </div>
+        <a class="btn" th:href="@{/fournisseurs/nouveau}">Nouveau fournisseur</a>
+    </div>
+
+    <div class="card">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Nom</th>
+                <th>NIF</th>
+                <th>STAT</th>
+                <th>Contact</th>
+                <th>Conditions paiement</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(fournisseurs)}">
+                <td colspan="6" class="muted">Aucun fournisseur pour le moment.</td>
+            </tr>
+            <tr th:each="f : ${fournisseurs}">
+                <td th:text="${f.nom}"></td>
+                <td th:text="${f.nif}"></td>
+                <td th:text="${f.stat}"></td>
+                <td th:text="${f.contact}"></td>
+                <td th:text="${f.conditionsPaiement}"></td>
+                <td class="actions">
+                    <a th:href="@{'/fournisseurs/modifier/' + ${f.id}}">Modifier</a>
+                    <a class="btn-danger" th:href="@{'/fournisseurs/supprimer/' + ${f.id}}"
+                       onclick="return confirm('Supprimer ce fournisseur ?');">Supprimer</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

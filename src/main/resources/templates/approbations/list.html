@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Approbations - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Approbations</h1><p class="muted">Demandes en attente d'approbation (seuil selon montant TTC).</p></div></div>
+    <div class="card">
+        <table class="table">
+            <thead><tr><th>Numéro</th><th>Demandeur</th><th>Montant TTC (Ar)</th><th>Rôle requis</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(demandes)}"><td colspan="6" class="muted">Aucune demande en attente.</td></tr>
+            <tr th:each="d : ${demandes}">
+                <td th:text="${d.numero}"></td>
+                <td th:text="${d.demandeur != null ? d.demandeur.nom : '-'}"></td>
+                <td th:text="${d.montantTotal != null ? d.montantTotal : 0}"></td>
+                <td th:text="${approbationService.getRoleRequis(d.montantTotal != null ? d.montantTotal : 0)}"></td>
+                <td><span class="badge" th:text="${d.statut}"></span></td>
+                <td><a th:href="@{'/approbations/' + ${d.id}}">Traiter</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

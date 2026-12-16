@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Réceptions - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Réceptions</h1><p class="muted">Enregistrer les réceptions de marchandises.</p></div></div>
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Nouvelle réception</h3>
+        <form th:action="@{/receptions/creer}" method="post" class="inline-form">
+            <select name="bcId" required><option value="">-- Bon de commande --</option>
+                <option th:each="bc : ${bcs}" th:value="${bc.id}" th:text="${bc.numero + ' - ' + bc.fournisseur.nom}"></option></select>
+            <select name="magasinierId" required><option value="">-- Magasinier --</option>
+                <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option></select>
+            <input type="text" name="numeroBl" placeholder="N° BL fournisseur" required>
+            <button class="btn" type="submit">Créer</button>
+        </form>
+    </div>
+    <div class="card">
+        <table class="table"><thead><tr><th>ID</th><th>BC</th><th>BL</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(receptions)}"><td colspan="6" class="muted">Aucune réception.</td></tr>
+        <tr th:each="r : ${receptions}">
+            <td th:text="${r.id}"></td><td th:text="${r.bonCommande.numero}"></td><td th:text="${r.numeroBl}"></td>
+            <td th:text="${r.dateReception}"></td><td><span class="badge" th:text="${r.statut}"></span></td>
+            <td><a th:href="@{'/receptions/' + ${r.id}}">Ouvrir</a></td>
+        </tr></tbody></table>
+    </div>
+</section>
+</html>

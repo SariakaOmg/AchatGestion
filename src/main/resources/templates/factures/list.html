@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Factures - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Factures fournisseurs</h1><p class="muted">Saisie et suivi des factures.</p></div></div>
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Nouvelle facture</h3>
+        <form th:action="@{/factures/creer}" method="post" class="form-grid">
+            <div class="field"><label>Fournisseur</label><select name="fournisseurId" required><option value="">--</option>
+                <option th:each="f : ${fournisseurs}" th:value="${f.id}" th:text="${f.nom}"></option></select></div>
+            <div class="field"><label>N° facture fournisseur</label><input type="text" name="numeroFournisseur" required></div>
+            <div class="field"><label>Date facture</label><input type="date" name="dateFacture" required></div>
+            <div class="field"><label>Date échéance</label><input type="date" name="dateEcheance" required></div>
+            <div class="field"><label>Saisie par</label><select name="saisieParId" required><option value="">--</option>
+                <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option></select></div>
+            <div class="form-actions" style="align-items:end;"><button class="btn" type="submit">Créer</button></div>
+        </form>
+    </div>
+    <div class="card"><table class="table"><thead><tr><th>N°</th><th>Fournisseur</th><th>Date</th><th>Échéance</th><th>TTC (Ar)</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(factures)}"><td colspan="7" class="muted">Aucune facture.</td></tr>
+        <tr th:each="f : ${factures}">
+            <td th:text="${f.numeroFournisseur}"></td><td th:text="${f.fournisseur != null ? f.fournisseur.nom : '-'}"></td>
+            <td th:text="${f.dateFacture}"></td><td th:text="${f.dateEcheance}"></td><td th:text="${f.totalTtc}"></td>
+            <td><span class="badge" th:text="${f.statut}"></span></td><td><a th:href="@{'/factures/' + ${f.id}}">Ouvrir</a></td>
+        </tr></tbody></table></div>
+</section>
+</html>

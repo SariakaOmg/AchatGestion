@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Réception - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Réception #<span th:text="${r.id}"></span></h1>
+        <p class="muted">BC: <strong th:text="${r.bonCommande.numero}"></strong> | BL: <strong th:text="${r.numeroBl}"></strong> | Statut: <span class="badge" th:text="${r.statut}"></span></p></div>
+        <a class="btn btn-secondary" th:href="@{/receptions}">Retour</a></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Lignes reçues</h3>
+        <table class="table"><thead><tr><th>Article</th><th>Qté reçue</th><th>Acceptée</th><th>Refusée</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(lignes)}"><td colspan="4" class="muted">Aucune ligne.</td></tr>
+        <tr th:each="l : ${lignes}">
+            <td th:text="${l.ligneBonCommande.article.libelle}"></td><td th:text="${l.qteRecue}"></td><td th:text="${l.qteAcceptee}"></td><td th:text="${l.qteRefusee}"></td>
+        </tr></tbody></table>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;" th:if="${r.statut != 'VALIDEE'}">
+        <h3 style="margin-top:0;">Ajouter une ligne</h3>
+        <form th:action="@{'/receptions/' + ${r.id} + '/lignes'}" method="post" class="form-grid">
+            <div class="field"><label>Ligne BC</label>
+                <select name="ligneBcId" required><option value="">--</option>
+                    <option th:each="lbc : ${lignesBc}" th:value="${lbc.id}" th:text="${lbc.article.libelle + ' (cmd: ' + lbc.quantite + ')'}"></option></select>
+            </div>
+            <div class="field"><label>Qté reçue</label><input type="number" step="0.001" min="0" name="qteRecue" required></div>
+            <div class="field"><label>Qté acceptée</label><input type="number" step="0.001" min="0" name="qteAcceptee" required></div>
+            <div class="field"><label>Qté refusée</label><input type="number" step="0.001" min="0" name="qteRefusee" value="0"></div>
+            <div class="form-actions" style="grid-column:1/-1;"><button class="btn" type="submit">Ajouter</button></div>
+        </form>
+    </div>
+
+    <form th:if="${r.statut != 'VALIDEE'}" th:action="@{'/receptions/' + ${r.id} + '/valider'}" method="post">
+        <button class="btn" type="submit">Valider la réception (entrée en stock)</button>
+    </form>
+    <div class="alert alert-success" th:if="${r.statut == 'VALIDEE'}">Réception validée. Le stock a été augmenté des quantités acceptées.</div>
+</section>
+</html>

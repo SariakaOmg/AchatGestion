@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Détail demande - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Demande <span th:text="${da.numero}"></span></h1>
+            <p class="muted">
+                Demandeur: <strong th:text="${da.demandeur != null ? da.demandeur.nom : '-'}"></strong>
+                | Service: <strong th:text="${da.service != null ? da.service.nom : '-'}"></strong>
+                | Statut: <span class="badge" th:text="${da.statut}"></span>
+            </p>
+        </div>
+        <div>
+            <form th:if="${da.statut == 'BROUILLON'}" th:action="@{'/demandes/' + ${da.id} + '/soumettre'}" method="post" style="display:inline;">
+                <button class="btn" type="submit">Soumettre la demande</button>
+            </form>
+            <a class="btn btn-secondary" th:href="@{/demandes}">Retour</a>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Lignes de la demande</h3>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Article</th>
+                <th>Quantité</th>
+                <th>Date souhaitée</th>
+                <th>Centre de coût</th>
+                <th>Justification</th>
+                <th>Statut</th>
+                <th th:if="${da.statut == 'BROUILLON'}">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(lignes)}">
+                <td colspan="7" class="muted">Aucune ligne. Ajoutez au moins une ligne avant de soumettre.</td>
+            </tr>
+            <tr th:each="l : ${lignes}">
+                <td th:text="${l.article != null ? l.article.code + ' - ' + l.article.libelle : '-'}"></td>
+                <td th:text="${l.quantite}"></td>
+                <td th:text="${l.dateSouhaitee}"></td>
+                <td th:text="${l.centreDeCout}"></td>
+                <td th:text="${l.justification}"></td>
+                <td th:text="${l.statut}"></td>
+                <td th:if="${da.statut == 'BROUILLON'}">
+                    <a class="btn-danger" th:href="@{'/demandes/' + ${da.id} + '/lignes/' + ${l.id} + '/supprimer'}"
+                       onclick="return confirm('Supprimer cette ligne ?');">Supprimer</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" th:if="${da.statut == 'BROUILLON'}">
+        <h3 style="margin-top:0;">Ajouter une ligne</h3>
+        <form th:action="@{'/demandes/' + ${da.id} + '/lignes'}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="articleId">Article</label>
+                    <select id="articleId" name="articleId" required>
+                        <option value="">-- Choisir --</option>
+                        <option th:each="a : ${articles}" th:value="${a.id}"
+                                th:text="${a.code + ' - ' + a.libelle + ' (stock: ' + a.stockDisponible + ')'}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="quantite">Quantité</label>
+                    <input id="quantite" type="number" name="quantite" step="0.001" min="0.001" required>
+                </div>
+                <div class="field">
+                    <label for="dateSouhaitee">Date souhaitée</label>
+                    <input id="dateSouhaitee" type="date" name="dateSouhaitee" required>
+                </div>
+                <div class="field">
+                    <label for="justification">Justification</label>
+                    <input id="justification" type="text" name="justification" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn" type="submit">Ajouter la ligne</button>
+            </div>
+        </form>
+        <p class="muted" th:if="${#lists.isEmpty(articles)}" style="margin-top:10px;">
+            Aucun article disponible. Créez d'abord un article dans le menu Articles.
+        </p>
+    </div>
+
+    <div class="alert" th:if="${da.statut == 'SOUMISE'}" style="margin-top:16px;">
+        Demande soumise. Le stock disponible est affiché lors du choix des articles (prochaine étape: traitement magasinier).
+    </div>
+</section>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Stock - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Vérification du stock</h1>
+            <p class="muted">Servir les demandes depuis le stock disponible et confirmer les remises.</p>
+        </div>
+    </div>
+
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Lignes de demandes à traiter (demandes soumises)</h3>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>DA</th>
+                <th>Article</th>
+                <th>Demandé</th>
+                <th>Déjà servi</th>
+                <th>Reste</th>
+                <th>Stock dispo</th>
+                <th>Statut ligne</th>
+                <th>Action magasinier</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(lignes)}">
+                <td colspan="8" class="muted">Aucune ligne à servir pour le moment.</td>
+            </tr>
+            <tr th:each="l : ${lignes}">
+                <td>
+                    <a th:href="@{'/demandes/' + ${l.demandeAchat.id}}" th:text="${l.demandeAchat.numero}"></a>
+                </td>
+                <td th:text="${l.article != null ? l.article.code + ' - ' + l.article.libelle : '-'}"></td>
+                <td th:text="${l.quantite}"></td>
+                <td th:text="${l.qteServieStock}"></td>
+                <td th:text="${l.quantite.subtract(l.qteServieStock)}"></td>
+                <td th:text="${l.article != null ? l.article.stockDisponible : '-'}"></td>
+                <td th:text="${l.statut}"></td>
+                <td>
+                    <form th:action="@{/stock/servir}" method="post" class="inline-form">
+                        <input type="hidden" name="ligneId" th:value="${l.id}">
+                        <input type="number" name="quantite" step="0.001" min="0.001"
+                               th:attr="max=${l.quantite.subtract(l.qteServieStock)}"
+                               th:value="${l.quantite.subtract(l.qteServieStock)}" style="width:90px;">
+                        <select name="magasinierId" required style="width:160px;">
+                            <option value="">Magasinier</option>
+                            <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option>
+                        </select>
+                        <button class="btn" type="submit">Servir</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" style="margin-top:10px;">Si le stock est insuffisant, servir la quantité possible : la ligne reste partiellement servie (le reliquat suivra le circuit achat - étape suivante).</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Sorties de stock / confirmation demandeur</h3>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>DA</th>
+                <th>Article</th>
+                <th>Quantité</th>
+                <th>Magasinier</th>
+                <th>Confirmation demandeur</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(sorties)}">
+                <td colspan="6" class="muted">Aucune sortie enregistrée.</td>
+            </tr>
+            <tr th:each="s : ${sorties}">
+                <td th:text="${s.dateSortie != null ? #temporals.format(s.dateSortie, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                <td th:text="${s.ligneDemandeAchat != null && s.ligneDemandeAchat.demandeAchat != null ? s.ligneDemandeAchat.demandeAchat.numero : '-'}"></td>
+                <td th:text="${s.ligneDemandeAchat != null && s.ligneDemandeAchat.article != null ? s.ligneDemandeAchat.article.libelle : '-'}"></td>
+                <td th:text="${s.quantite}"></td>
+                <td th:text="${s.magasinier != null ? s.magasinier.nom : '-'}"></td>
+                <td>
+                    <span th:if="${s.dateConfirmation != null}" th:text="${'Confirmée le ' + #temporals.format(s.dateConfirmation, 'dd/MM/yyyy HH:mm')}"></span>
+                    <form th:if="${s.dateConfirmation == null}" th:action="@{'/stock/sorties/' + ${s.id} + '/confirmer'}" method="post" style="display:inline;">
+                        <button class="btn btn-secondary" type="submit">Confirmer remise</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Bon de commande - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Bon de commande <span th:text="${bc.numero}"></span></h1>
+        <p class="muted">Fournisseur: <strong th:text="${bc.fournisseur.nom}"></strong> | Statut: <span class="badge" th:text="${bc.statut}"></span></p></div>
+        <a class="btn btn-secondary" th:href="@{/bons-commande}">Retour</a></div>
+    <div class="card">
+        <table class="table"><thead><tr><th>Article</th><th>Qté</th><th>PU (Ar)</th><th>TVA %</th><th>Ligne DA</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${lignes}">
+                <td th:text="${l.article.libelle}"></td>
+                <td th:text="${l.quantite}"></td>
+                <td th:text="${l.prixUnitaire}"></td>
+                <td th:text="${l.tauxTva}"></td>
+                <td th:text="${l.ligneDemandeAchat != null && l.ligneDemandeAchat.demandeAchat != null ? l.ligneDemandeAchat.demandeAchat.numero : '-'}"></td>
+            </tr>
+            </tbody></table>
+    </div>
+</section>
+</html>
