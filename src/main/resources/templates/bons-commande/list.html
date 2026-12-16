@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Bons de commande - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header"><div><h1>Bons de commande</h1><p class="muted">Générer un BC depuis une demande approuvée.</p></div></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Générer depuis une demande approuvée</h3>
+        <form th:action="@{/bons-commande/generer}" method="post" class="inline-form">
+            <select name="demandeId" required><option value="">-- Demande approuvée --</option>
+                <option th:each="d : ${demandesApprouvees}" th:value="${d.id}" th:text="${d.numero + ' (' + (d.montantTotal!=null?d.montantTotal:0) + ' Ar)'}"></option></select>
+            <select name="creeParId" required><option value="">-- Créé par --</option>
+                <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option></select>
+            <button class="btn" type="submit">Générer BC</button>
+        </form>
+    </div>
+    <div class="card">
+        <table class="table"><thead><tr><th>Numéro</th><th>Fournisseur</th><th>Statut</th><th>Date création</th><th>Livraison prévue</th><th></th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(bcs)}"><td colspan="6" class="muted">Aucun bon de commande.</td></tr>
+            <tr th:each="bc : ${bcs}">
+                <td th:text="${bc.numero}"></td>
+                <td th:text="${bc.fournisseur != null ? bc.fournisseur.nom : '-'}"></td>
+                <td><span class="badge" th:text="${bc.statut}"></span></td>
+                <td th:text="${bc.dateCreation != null ? #temporals.format(bc.dateCreation,'dd/MM/yyyy HH:mm') : '-'}"></td>
+                <td th:text="${bc.dateLivraisonPrevue}"></td>
+                <td><a th:href="@{'/bons-commande/' + ${bc.id}}">Ouvrir</a></td>
+            </tr>
+            </tbody></table>
+    </div>
+</section>
+</html>

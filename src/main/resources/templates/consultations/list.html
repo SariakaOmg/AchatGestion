@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Consultations - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Consultations fournisseurs</h1>
+            <p class="muted">Ouvrir une consultation pour les lignes non servies par le stock.</p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Ouvrir une consultation</h3>
+        <form th:action="@{/consultations/creer}" method="post" class="inline-form">
+            <select name="ligneId" required style="min-width:320px;">
+                <option value="">-- Ligne de demande à acheter --</option>
+                <option th:each="l : ${lignes}" th:value="${l.id}"
+                        th:text="${l.demandeAchat.numero + ' | ' + (l.article != null ? l.article.libelle : '') + ' | reste ' + l.quantite.subtract(l.qteServieStock)}"></option>
+            </select>
+            <select name="acheteurId" required>
+                <option value="">-- Acheteur --</option>
+                <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option>
+            </select>
+            <button class="btn" type="submit">Ouvrir</button>
+        </form>
+        <p class="muted" th:if="${#lists.isEmpty(lignes)}">Aucune ligne à acheter (soumettez une demande d'abord).</p>
+    </div>
+
+    <div class="card">
+        <table class="table">
+            <thead><tr><th>ID</th><th>Demande</th><th>Article</th><th>Acheteur</th><th>Statut</th><th>Fournisseur retenu</th><th></th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(consultations)}"><td colspan="7" class="muted">Aucune consultation.</td></tr>
+            <tr th:each="c : ${consultations}">
+                <td th:text="${c.id}"></td>
+                <td th:text="${c.ligneDemandeAchat != null && c.ligneDemandeAchat.demandeAchat != null ? c.ligneDemandeAchat.demandeAchat.numero : '-'}"></td>
+                <td th:text="${c.ligneDemandeAchat != null && c.ligneDemandeAchat.article != null ? c.ligneDemandeAchat.article.libelle : '-'}"></td>
+                <td th:text="${c.acheteur != null ? c.acheteur.nom : '-'}"></td>
+                <td><span class="badge" th:text="${c.statut}"></span></td>
+                <td th:text="${c.fournisseurRetenu != null ? c.fournisseurRetenu.nom : '-'}"></td>
+                <td><a th:href="@{'/consultations/' + ${c.id}}">Ouvrir</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

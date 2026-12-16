@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Articles - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Articles</h1>
+            <p class="muted">Liste des articles et état du stock.</p>
+        </div>
+        <a class="btn" th:href="@{/articles/nouveau}">Nouvel article</a>
+    </div>
+
+    <div class="card">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Code</th>
+                <th>Libellé</th>
+                <th>Unité</th>
+                <th>Stock dispo.</th>
+                <th>Quarantaine</th>
+                <th>TVA</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(articles)}">
+                <td colspan="7" class="muted">Aucun article pour le moment.</td>
+            </tr>
+            <tr th:each="a : ${articles}">
+                <td th:text="${a.code}"></td>
+                <td th:text="${a.libelle}"></td>
+                <td th:text="${a.unite}"></td>
+                <td th:text="${a.stockDisponible}"></td>
+                <td th:text="${a.stockQuarantaine}"></td>
+                <td th:text="${a.exonereTva ? 'Exonéré' : '20 %'}"></td>
+                <td class="actions">
+                    <a th:href="@{'/articles/modifier/' + ${a.id}}">Modifier</a>
+                    <a class="btn-danger" th:href="@{'/articles/supprimer/' + ${a.id}}"
+                       onclick="return confirm('Supprimer cet article ?');">Supprimer</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>

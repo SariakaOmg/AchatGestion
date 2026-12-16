@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Consultation - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Consultation #<span th:text="${c.id}"></span></h1>
+            <p class="muted">DA: <strong th:text="${c.ligneDemandeAchat.demandeAchat.numero}"></strong> |
+                Article: <strong th:text="${c.ligneDemandeAchat.article.libelle}"></strong> |
+                Quantité: <strong th:text="${c.ligneDemandeAchat.quantite}"></strong> |
+                Statut: <span class="badge" th:text="${c.statut}"></span></p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/consultations}">Retour</a>
+    </div>
+
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Offres (minimum 3)</h3>
+        <table class="table">
+            <thead><tr><th>Fournisseur</th><th>PU (Ar)</th><th>Qté</th><th>TVA %</th><th>Total TTC (Ar)</th><th>Délai liv. (j)</th><th>Délai paiement (j)</th><th></th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(offres)}"><td colspan="8" class="muted">Aucune offre saisie.</td></tr>
+            <tr th:each="o : ${offres}">
+                <td th:text="${o.fournisseur.nom}"></td>
+                <td th:text="${o.prixUnitaire}"></td>
+                <td th:text="${o.quantite}"></td>
+                <td th:text="${o.tauxTva}"></td>
+                <td th:text="${o.montantTotalTtc}"></td>
+                <td th:text="${o.delaiLivraisonJ}"></td>
+                <td th:text="${o.delaiPaiementJ}"></td>
+                <td>
+                    <span class="badge" th:if="${proposition != null && proposition.id == o.id}">Proposée (moins-disant)</span>
+                    <span th:if="${c.fournisseurRetenu != null && c.fournisseurRetenu.id == o.fournisseur.id}" class="badge" style="background:#d9f5e3;color:#1f6b3a;">Retenue</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" style="margin-top:8px;">Nombre d'offres: <strong th:text="${#lists.size(offres)}"></strong> / 3 minimum.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;" th:if="${c.statut != 'CLOTUREE'}">
+        <h3 style="margin-top:0;">Ajouter une offre (pro-forma / devis)</h3>
+        <form th:action="@{'/consultations/' + ${c.id} + '/offres'}" method="post">
+            <div class="form-grid">
+                <div class="field"><label>Fournisseur</label>
+                    <select name="fournisseurId" required><option value="">--</option><option th:each="f : ${fournisseurs}" th:value="${f.id}" th:text="${f.nom}"></option></select>
+                </div>
+                <div class="field"><label>Quantité</label><input type="number" step="0.001" min="0.001" name="quantite" th:value="${c.ligneDemandeAchat.quantite}" required></div>
+                <div class="field"><label>Prix unitaire (Ar)</label><input type="number" min="0" name="prixUnitaire" required></div>
+                <div class="field"><label>Taux TVA (%)</label><input type="number" step="0.01" min="0" name="tauxTva" value="20" required></div>
+                <div class="field"><label>Délai livraison (jours)</label><input type="number" min="0" name="delaiLivraisonJ" required></div>
+                <div class="field"><label>Délai paiement (jours)</label><input type="number" min="0" name="delaiPaiementJ" required></div>
+                <div class="field" style="grid-column:1/-1;"><label>Conditions</label><input type="text" name="conditions"></div>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit">Ajouter l'offre</button></div>
+        </form>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;" th:if="${c.statut != 'CLOTUREE'}">
+        <h3 style="margin-top:0;">Dérogation (&lt; 3 fournisseurs)</h3>
+        <form th:action="@{'/consultations/' + ${c.id} + '/derogation'}" method="post" class="inline-form">
+            <input type="text" name="motif" style="min-width:360px;" placeholder="Motif de dérogation (approuvé directeur achat)" th:value="${c.motifDerogation}">
+            <button class="btn btn-secondary" type="submit">Enregistrer</button>
+        </form>
+    </div>
+
+    <div class="card" th:if="${c.statut != 'CLOTUREE'}">
+        <h3 style="margin-top:0;">Choisir le fournisseur</h3>
+        <form th:action="@{'/consultations/' + ${c.id} + '/choisir'}" method="post" class="form-grid">
+            <div class="field"><label>Offre retenue</label>
+                <select name="offreId" required>
+                    <option value="">--</option>
+                    <option th:each="o : ${offres}" th:value="${o.id}" th:text="${o.fournisseur.nom + ' - ' + o.montantTotalTtc + ' Ar'}"
+                            th:selected="${proposition != null && proposition.id == o.id}"></option>
+                </select>
+            </div>
+            <div class="field"><label>Choisi par</label>
+                <select name="choisiParId" required><option value="">--</option><option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option></select>
+            </div>
+            <div class="field" style="grid-column:1/-1;"><label>Justification</label><input type="text" name="justification" placeholder="Justification du choix"></div>
+            <div class="form-actions" style="grid-column:1/-1;"><button class="btn" type="submit">Valider le choix</button></div>
+        </form>
+    </div>
+
+    <div class="alert alert-success" th:if="${c.statut == 'CLOTUREE'}">
+        Fournisseur retenu : <strong th:text="${c.fournisseurRetenu != null ? c.fournisseurRetenu.nom : '-'}"></strong>
+        <span th:if="${c.justificationChoix != null}"> — Justification: <span th:text="${c.justificationChoix}"></span></span>
+    </div>
+</section>
+</html>

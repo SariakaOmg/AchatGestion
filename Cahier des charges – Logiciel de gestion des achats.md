@@ -1,7 +1,5 @@
 # Cahier des charges – Logiciel de gestion des achats
 
-Dec 14, 2026 · @Davida RANDRIANARIVO
-
 ## 1. Contexte et objectifs
 
 Le logiciel remplace un suivi des achats dispersé dans Excel et les emails par un circuit unique, tracé de la demande jusqu'au paiement. Toutes les sommes sont en Ariary (Ar).

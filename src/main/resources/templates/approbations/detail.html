@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout('Approbation - Gestion des achats', ~{::section})}">
+<section>
+    <div class="page-header">
+        <div>
+            <h1>Approbation <span th:text="${da.numero}"></span></h1>
+            <p class="muted">Montant TTC: <strong th:text="${da.montantTotal != null ? da.montantTotal + ' Ar' : '0 Ar'}"></strong>
+                | Rôle requis: <strong th:text="${roleRequis}"></strong>
+                | Statut: <span class="badge" th:text="${da.statut}"></span></p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/approbations}">Retour</a>
+    </div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin-top:0;">Lignes</h3>
+        <table class="table"><thead><tr><th>Article</th><th>Qté</th><th>Justification</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${lignes}">
+                <td th:text="${l.article != null ? l.article.libelle : '-'}"></td>
+                <td th:text="${l.quantite}"></td>
+                <td th:text="${l.justification}"></td>
+                <td th:text="${l.statut}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;" th:if="${da.statut == 'EN_APPROBATION'}">
+        <h3 style="margin-top:0;">Décision</h3>
+        <form method="post" class="form-grid">
+            <div class="field"><label>Approbateur</label>
+                <select name="approbateurId" required><option value="">--</option>
+                    <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option></select>
+            </div>
+            <div class="field" style="grid-column:1/-1;"><label>Commentaire</label><input type="text" name="commentaire"></div>
+            <div class="form-actions" style="grid-column:1/-1;">
+                <button class="btn" th:formaction="@{'/approbations/' + ${da.id} + '/approuver'}" type="submit">Approuver</button>
+                <button class="btn btn-danger-btn" th:formaction="@{'/approbations/' + ${da.id} + '/rejeter'}" type="submit">Rejeter</button>
+            </div>
+        </form>
+        <p class="muted" style="margin-top:8px;">Règle: le créateur de la demande ne peut pas l'approuver.</p>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Historique des décisions</h3>
+        <table class="table"><thead><tr><th>Date</th><th>Approbateur</th><th>Décision</th><th>Commentaire</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(historique)}"><td colspan="4" class="muted">Aucune décision.</td></tr>
+            <tr th:each="h : ${historique}">
+                <td th:text="${h.decidedAt != null ? #temporals.format(h.decidedAt,'dd/MM/yyyy HH:mm') : '-'}"></td>
+                <td th:text="${h.approbateur != null ? h.approbateur.nom : '-'}"></td>
+                <td th:text="${h.decision}"></td>
+                <td th:text="${h.commentaire}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</html>
