@@ -21,7 +21,9 @@ Application web simple pour gérer le cycle d'achat :
 
 ### Étape 1 - Ouvrir le projet
 ```bash
-cd /home/sariaka/s5-10nov26/Gestion/Gestion2/AchatGestion
+# Linux et Windows
+git clone https://github.com/SariakaOmg/AchatGestion.git
+cd AchatGestion
 ```
 
 ### Étape 2 - Créer la base de données
@@ -29,16 +31,16 @@ Exécuter les scripts SQL dans l'ordre (dossier `src/main/resources/db/migration
 
 ```bash
 # 1) créer la base (à exécuter sur la base postgres)
-psql -U postgres -f src/main/resources/db/migration/01_base.sql
+psql -h localhost -U postgres -f src/main/resources/db/migration/01_base.sql
 
 # 2) créer les tables
-psql -U postgres -d gestion_achat -f src/main/resources/db/migration/02_tables.sql
+psql -h localhost -U postgres -d gestion_achat -f src/main/resources/db/migration/02_tables.sql
 
 # 3) créer les fonctions/triggers
-psql -U postgres -d gestion_achat -f src/main/resources/db/migration/03_fonctions.sql
+psql -h localhost -U postgres -d gestion_achat -f src/main/resources/db/migration/03_fonctions.sql
 
 # 4) insérer les données de départ (paramètres + seuils)
-psql -U postgres -d gestion_achat -f src/main/resources/db/migration/04_insertions.sql
+psql -h localhost -U postgres -d gestion_achat -f src/main/resources/db/migration/04_insertions.sql
 ```
 
 > Si votre utilisateur/mot de passe PostgreSQL est différent, adaptez les commandes.
